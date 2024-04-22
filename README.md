@@ -42,11 +42,14 @@ cat test.js|docker run --rm  -ti registry.internal.example/img/common/k6:0511  k
 
 go install go.k6.io/xk6/cmd/xk6@latest
 
-xk6 build v0.48.0 \
-  --with github.com/martin2038/xk6-krpc="`pwd`" \
-  --with github.com/grafana/xk6-sql
-#  --with github.com/grafana/xk6-output-prometheus-remote@latest
+# 交叉编译
 # 本地也可以不用集成prometheus
+# CGO_ENABLED=0 GOOS=linux GOARCH=amd64 
+xk6 build v0.50.0 \
+  --with github.com/martin2038/xk6-krpc="`pwd`" \
+  --with github.com/grafana/xk6-sql \
+  --with github.com/grafana/xk6-output-prometheus-remote@latest
+
 
 ./k6 run test.js   
 ```
@@ -65,13 +68,6 @@ https://github.com/pmalhaire/xk6-mqtt/blob/main/test.js
 let vus_connections = {}
 ```
 
-## 交叉编译
-```bash
-CGO_ENABLED=0 GOOS=linux GOARCH=amd64 
-xk6 build v0.38.1 \
-  --with github.com/martin2038/xk6-btrpc="`pwd`" \
-  --with github.com/grafana/xk6-output-prometheus-remote@latest
-```
 
 ## docker编译
 ```bash
