@@ -1,0 +1,41 @@
+include:
+  - project: 'it-devops/ci'
+    #    ref: v1.0.211130
+    file:
+      - '.docker.yml'
+
+.build2:
+  image: "golang:1.18-alpine3.15"
+  artifacts:
+    expire_in: 7 days
+    paths:
+      - ./k6
+  script:
+    - go env -w GOSUMDB=off
+    # - export GOPROXY=https://goproxy.io,direct
+    - go env -w GOPROXY=https://mirrors.aliyun.com/goproxy/,direct
+    - go install -v go.k6.io/xk6/cmd/xk6@latest
+    - apk add --no-cache git
+    #- xk6 run test.js $GOPATH/
+    #K6_PROMETHEUS_REMOTE_URL=http://localhost:9090/api/v1/write ./k6 run script.js -o output-prometheus-remote
+    - xk6 build v0.38.0 --with github.com/grafana/xk6-output-prometheus-remote@latest  --with github.com/martin2038/xk6-btrpc="`pwd`"
+    - ./k6 run test.js -u 10 -d 3s 
+
+
+.docker2:
+  extends: .docker
+  variables:
+    APP_NAMESPACE: common
+    APP_NAME: k6
+    WORKDIR: "."
+
+
+test:
+  image: "registry.internal.example/img/common/k6:0803"
+  script:
+    # - export K6_PROMETHEUS_REMOTE_URL=http://prometheus-server.monitoring/api/v1/write
+    - export K6_PROMETHEUS_REMOTE_URL=http://prometheus-kube-prometheus-prometheus.monitoring:9090/api/v1/write
+    - export K6_KEEP_NAME_TAG=true
+    # - export K6_VUS=${K6_VUS:-10} ; export K6_DURATION=${K6_DURATION:-10s} 
+    - k6 run ${JS:-test.js} -o output-prometheus-remote --out json=out.json
+    - head out.json
