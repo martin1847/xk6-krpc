@@ -31,7 +31,7 @@ go get -u
 ##  1. 使用镜像
 
 ```bash
-cat test.js|docker run --rm  -ti registry.internal.example/img/common/k6:0511  k6 run -u 10 -d 3s -
+cat test.js|docker run --rm  -ti registry.internal.example/img/common/k6:050 k6 run -u 10 -d 3s -
 ```
 
 ## 2. 通过 xk6 build 可执行文件
