@@ -8,6 +8,16 @@ const client = krpc.connect({
 
 console.log('client ',client)
 
+export const options = {
+    vus: 50,
+    duration: '10s',
+    // stages: [
+    //     { duration: '30s', target: 20 },
+    //     { duration: '1m30s', target: 10 },
+    //     { duration: '20s', target: 0 },
+    //   ],
+};
+
 export function teardown() {
     client.close();
 }
